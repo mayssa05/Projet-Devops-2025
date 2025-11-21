@@ -1,0 +1,55 @@
+
+services:
+  nexus:
+    image: sonatype/nexus3
+    container_name: nexus
+    ports:
+      - "8081:8081"
+    volumes:
+      - nexus_data:/nexus-data
+    restart: always
+
+  sonarqube:
+    image: sonarqube:8.9.7-community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    environment:
+      - SONARQUBE_JDBC_URL=jdbc:mysql://mysql_container_old:3306/sonar
+      - SONARQUBE_JDBC_USERNAME=sonar
+      - SONARQUBE_JDBC_PASSWORD=sonar
+    depends_on:
+      - mysql_container_old
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_bundled_plugins:/opt/sonarqube/bundled-plugins
+    restart: always
+
+  mysql_container_old:
+    image: mysql:8
+    container_name: mysql_container_old
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: sonar
+      MYSQL_USER: sonar
+      MYSQL_PASSWORD: sonar
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: always
+
+  awesome_wilson:
+    image: 123b2fecb7c9
+    container_name: awesome_wilson
+    ports:
+      - "8090:8080"
+    restart: always
+
+volumes:
+  nexus_data:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_bundled_plugins:
+  mysql_data:
